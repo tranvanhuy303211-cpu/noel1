@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -15,14 +15,14 @@
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
       color: #fff;
       overflow-x: hidden;
-      padding: 20px;
+      padding: 20px 20px 84px;
     }
     canvas#snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
 
     .splash {
       position: fixed;
       inset: 0;
-      z-index: 10;
+      z-index: 20;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -52,12 +52,12 @@
     h1 { font-size: 26px; color: #ffd700; margin-bottom: 8px; }
     .subtitle { font-size: 14px; color: #e2e8f0; margin-bottom: 22px; }
     .input-group { display: flex; gap: 10px; margin-bottom: 18px; }
-    input[type="text"] {
-      flex: 1; padding: 12px 14px; border-radius: 10px;
+    input[type="text"], input[type="password"] {
+      flex: 1; min-width: 0; padding: 12px 14px; border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.3);
       background: rgba(0, 0, 0, 0.25); color: #fff; font-size: 15px; outline: none;
     }
-    input[type="text"]::placeholder { color: rgba(255, 255, 255, 0.6); }
+    input::placeholder { color: rgba(255, 255, 255, 0.6); }
     button {
       padding: 12px 18px; border: none; border-radius: 10px;
       background: linear-gradient(135deg, #c0392b, #e74c3c);
@@ -75,19 +75,128 @@
       background: rgba(255, 215, 0, 0.2); border: 1px solid rgba(255, 215, 0, 0.6);
       color: #ffd700; font-size: 14px; padding: 9px 14px;
     }
+
+    .admin-section {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+    }
+    .admin-trigger {
+      background: rgba(15, 23, 20, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      color: #fde68a;
+      font-size: 12px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .auth-panel {
+      display: none;
+      width: 300px;
+      max-width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(15, 23, 20, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      text-align: left;
+    }
+    .auth-panel.show { display: block; }
+    .auth-row { display: flex; gap: 8px; }
+    .auth-row input { padding: 9px 11px; font-size: 14px; }
+    .auth-row button { padding: 9px 13px; font-size: 13px; white-space: nowrap; }
+    .auth-error {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #fca5a5;
+      min-height: 15px;
+    }
+
+    .history-box {
+      display: none;
+      width: 340px;
+      max-width: 100%;
+      max-height: 45dvh;
+      overflow-y: auto;
+      padding: 14px 15px;
+      background: rgba(15, 23, 20, 0.94);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      text-align: left;
+    }
+    .history-box.show { display: block; }
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .history-title { font-size: 13px; font-weight: 700; color: #ffd700; }
+    .history-actions { display: flex; gap: 6px; }
+    .btn-small {
+      padding: 5px 9px;
+      font-size: 11px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #f8fafc;
+    }
+    .history-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .history-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 999px; font-size: 12px;
+      background: rgba(255, 215, 0, 0.14);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      color: #fff; cursor: pointer;
+    }
+    .history-chip span { font-size: 11px; color: #fde68a; }
+    .history-empty { font-size: 12px; color: rgba(255, 255, 255, 0.65); }
+
     .music-bar {
       margin-top: 18px; padding-top: 14px;
       border-top: 1px solid rgba(255, 255, 255, 0.15);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       font-size: 13px; color: #fde68a;
     }
-    .btn-music { background: linear-gradient(135deg, #166534, #15803d); font-size: 13px; padding: 8px 14px; }
+    .btn-music { background: linear-gradient(135deg, #166534, #15803d); font-size: 13px; padding: 8px 14px; white-space: nowrap; }
     .author {
       margin-top: 16px; padding-top: 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.12);
       font-size: 13px; color: rgba(255, 255, 255, 0.78);
     }
     .author span { color: #ffd700; font-weight: 600; }
+
+    @media (max-width: 520px) {
+      body { padding: 14px 12px 76px; align-items: flex-start; }
+      .card {
+        margin-top: 6px;
+        padding: 24px 18px 20px;
+        border-radius: 18px;
+      }
+      .icon { font-size: 40px; }
+      h1 { font-size: 22px; }
+      .subtitle { font-size: 13px; margin-bottom: 16px; }
+      .input-group { flex-direction: column; gap: 8px; }
+      .input-group button { width: 100%; }
+      .wish-box { padding: 16px; }
+      .wish-text { font-size: 15px; }
+      .music-bar { flex-wrap: wrap; justify-content: center; text-align: center; }
+
+      .admin-section { right: 12px; bottom: 12px; max-width: calc(100vw - 24px); }
+      .admin-trigger { padding: 7px 11px; font-size: 11px; }
+      .auth-panel, .history-box { width: calc(100vw - 24px); }
+    }
   </style>
 </head>
 <body>
@@ -125,6 +234,29 @@
     <div class="author">Tác giả: <span>Trần Văn Huy</span></div>
   </div>
 
+  <div class="admin-section">
+    <div class="history-box" id="historyBox">
+      <div class="history-header">
+        <div class="history-title">📋 Đã nhận (<span id="recipientCount">0</span>)</div>
+        <div class="history-actions">
+          <button type="button" class="btn-small" id="clearHistoryBtn">Xóa</button>
+          <button type="button" class="btn-small" id="lockBtn">Khóa lại</button>
+        </div>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+    <form class="auth-panel" id="authForm">
+      <div class="auth-row">
+        <input type="password" id="passInput" placeholder="Mật khẩu tác giả" autocomplete="off" />
+        <button type="submit">Mở khóa</button>
+      </div>
+      <div class="auth-error" id="authError"></div>
+    </form>
+
+    <button type="button" class="admin-trigger" id="adminToggleBtn">🔒 Danh sách người nhận</button>
+  </div>
+
   <script>
     const wishes = [
       "Giáng Sinh an lành nhé {name}! Chúc {name} luôn mạnh khỏe, bình an và đón nhận thật nhiều yêu thương.",
@@ -132,6 +264,9 @@
       "Merry Christmas {name}! Chúc {name} một mùa Giáng Sinh ấm áp và năm mới bứt phá rực rỡ.",
       "Chúc {name} một mùa Noel thật lung linh, ngọt ngào như kẹo gậy giữa đêm đông!"
     ];
+
+    const OWNER_PASS = "30032011";
+    const STORAGE_KEY = "noel_2026_recipients";
 
     const audio = document.getElementById("bgMusic");
     const splash = document.getElementById("splash");
@@ -145,8 +280,127 @@
     const wishText = document.getElementById("wishText");
     const changeBtn = document.getElementById("changeBtn");
 
+    const adminToggleBtn = document.getElementById("adminToggleBtn");
+    const authForm = document.getElementById("authForm");
+    const passInput = document.getElementById("passInput");
+    const authError = document.getElementById("authError");
+    const historyBox = document.getElementById("historyBox");
+    const historyList = document.getElementById("historyList");
+    const recipientCount = document.getElementById("recipientCount");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const lockBtn = document.getElementById("lockBtn");
+
     let currentName = "";
     let lastIndex = -1;
+    let isUnlocked = false;
+
+    function loadRecipients() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecipients(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    function recordRecipient(name, wishIdx) {
+      const list = loadRecipients();
+      const key = name.toLowerCase();
+      const existing = list.find((item) => item.name.toLowerCase() === key);
+      const time = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+      if (existing) {
+        existing.count += 1;
+        existing.lastWishIdx = wishIdx;
+        existing.updatedAt = time;
+      } else {
+        list.unshift({ name, count: 1, lastWishIdx: wishIdx, updatedAt: time });
+      }
+      saveRecipients(list);
+      if (isUnlocked) renderHistory();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function renderHistory() {
+      const list = loadRecipients();
+      recipientCount.textContent = String(list.length);
+      historyList.innerHTML = "";
+
+      if (list.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "history-empty";
+        empty.textContent = "Chưa có ai nhận lời chúc.";
+        historyList.appendChild(empty);
+        return;
+      }
+
+      for (const item of list) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "history-chip";
+        chip.title = `Cập nhật lúc ${item.updatedAt || ""} — Bấm để xem lại`;
+        chip.innerHTML = `${escapeHtml(item.name)} <span>×${item.count}</span>`;
+        chip.addEventListener("click", () => {
+          currentName = item.name;
+          nameInput.value = item.name;
+          const idx = typeof item.lastWishIdx === "number" && wishes[item.lastWishIdx] ? item.lastWishIdx : 0;
+          lastIndex = idx;
+          wishTitle.textContent = `🎅 Gửi ${item.name}`;
+          wishText.textContent = wishes[idx].replaceAll("{name}", item.name);
+          wishBox.classList.add("show");
+        });
+        historyList.appendChild(chip);
+      }
+    }
+
+    adminToggleBtn.addEventListener("click", () => {
+      if (isUnlocked) {
+        historyBox.classList.toggle("show");
+        return;
+      }
+      authForm.classList.toggle("show");
+      authError.textContent = "";
+      if (authForm.classList.contains("show")) passInput.focus();
+    });
+
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (passInput.value === OWNER_PASS) {
+        isUnlocked = true;
+        passInput.value = "";
+        authError.textContent = "";
+        authForm.classList.remove("show");
+        adminToggleBtn.textContent = "🔓 Danh sách người nhận";
+        historyBox.classList.add("show");
+        renderHistory();
+      } else {
+        authError.textContent = "Sai mật khẩu.";
+      }
+    });
+
+    lockBtn.addEventListener("click", () => {
+      isUnlocked = false;
+      historyBox.classList.remove("show");
+      adminToggleBtn.textContent = "🔒 Danh sách người nhận";
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+    });
 
     function updateMusicUI() {
       toggleBtn.textContent = audio.paused ? "▶ Phát nhạc" : "⏸ Tạm dừng";
@@ -173,7 +427,7 @@
       musicStatus.textContent = "Thiếu file noel.mp3 cùng thư mục";
     });
 
-    function showWish(name) {
+    function showWish(name, shouldRecord = true) {
       let idx;
       do { idx = Math.floor(Math.random() * wishes.length); }
       while (idx === lastIndex && wishes.length > 1);
@@ -181,6 +435,7 @@
       wishTitle.textContent = `🎅 Gửi ${name}`;
       wishText.textContent = wishes[idx].replaceAll("{name}", name);
       wishBox.classList.add("show");
+      if (shouldRecord) recordRecipient(name, idx);
     }
 
     form.addEventListener("submit", (e) => {
@@ -188,11 +443,11 @@
       const val = nameInput.value.trim();
       if (!val) return;
       currentName = val;
-      showWish(currentName);
+      showWish(currentName, true);
     });
 
     changeBtn.addEventListener("click", () => {
-      if (currentName) showWish(currentName);
+      if (currentName) showWish(currentName, true);
     });
 
     const canvas = document.getElementById("snow");
@@ -212,6 +467,8 @@
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
         f.y += f.speed; f.x += f.drift;
         if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+        if (f.x > w) f.x = 0;
+        if (f.x < 0) f.x = w;
       }
       ctx.fill();
       requestAnimationFrame(drawSnow);
