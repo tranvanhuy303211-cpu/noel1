@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chúc Mừng Giáng Sinh - Trần Văn Huy</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f2027, #1b3b2b, #3d1212);
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+    canvas#snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: rgba(12, 20, 18, 0.92);
+      backdrop-filter: blur(8px);
+      text-align: center;
+      padding: 24px;
+    }
+    .splash.hidden { display: none; }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      border-radius: 20px;
+      padding: 32px 26px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .icon { font-size: 48px; margin-bottom: 8px; }
+    h1 { font-size: 26px; color: #ffd700; margin-bottom: 8px; }
+    .subtitle { font-size: 14px; color: #e2e8f0; margin-bottom: 22px; }
+    .input-group { display: flex; gap: 10px; margin-bottom: 18px; }
+    input[type="text"] {
+      flex: 1; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(0, 0, 0, 0.25); color: #fff; font-size: 15px; outline: none;
+    }
+    input[type="text"]::placeholder { color: rgba(255, 255, 255, 0.6); }
+    button {
+      padding: 12px 18px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #c0392b, #e74c3c);
+      color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .wish-box {
+      display: none; margin-top: 16px; padding: 20px;
+      background: rgba(0, 0, 0, 0.28); border-radius: 14px;
+      border: 1px solid rgba(255, 215, 0, 0.25);
+    }
+    .wish-box.show { display: block; }
+    .wish-title { font-size: 18px; font-weight: 700; color: #ffd700; margin-bottom: 10px; }
+    .wish-text { font-size: 16px; line-height: 1.65; margin-bottom: 16px; }
+    .btn-secondary {
+      background: rgba(255, 215, 0, 0.2); border: 1px solid rgba(255, 215, 0, 0.6);
+      color: #ffd700; font-size: 14px; padding: 9px 14px;
+    }
+    .music-bar {
+      margin-top: 18px; padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 13px; color: #fde68a;
+    }
+    .btn-music { background: linear-gradient(135deg, #166534, #15803d); font-size: 13px; padding: 8px 14px; }
+    .author {
+      margin-top: 16px; padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 13px; color: rgba(255, 255, 255, 0.78);
+    }
+    .author span { color: #ffd700; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+  <audio id="bgMusic" src="./noel.mp3" loop preload="auto"></audio>
+
+  <div class="splash" id="splash">
+    <div class="icon">🎁</div>
+    <h1>Thiệp Giáng Sinh 2026</h1>
+    <p class="subtitle">Bấm mở thiệp để bật nhạc và gửi lời chúc</p>
+    <button type="button" id="openBtn">Mở thiệp &amp; phát nhạc</button>
+  </div>
+
+  <div class="card">
+    <div class="icon">🎄</div>
+    <h1>Merry Christmas 2026</h1>
+    <p class="subtitle">Nhập tên người nhận để gửi lời chúc Giáng Sinh</p>
+
+    <form class="input-group" id="wishForm">
+      <input type="text" id="nameInput" placeholder="Tên bạn" autocomplete="off" required />
+      <button type="submit">Nhận lời chúc</button>
+    </form>
+
+    <div class="wish-box" id="wishBox">
+      <div class="wish-title" id="wishTitle"></div>
+      <p class="wish-text" id="wishText"></p>
+      <button type="button" class="btn-secondary" id="changeBtn">🔄 Đổi lời chúc khác</button>
+    </div>
+
+    <div class="music-bar">
+      <span id="musicStatus">Nhạc: noel.mp3</span>
+      <button type="button" class="btn-music" id="toggleBtn">⏸ Tạm dừng</button>
+    </div>
+
+    <div class="author">Tác giả: <span>Trần Văn Huy</span></div>
+  </div>
+
+  <script>
+    const wishes = [
+      "Giáng Sinh an lành nhé {name}! Chúc {name} luôn mạnh khỏe, bình an và đón nhận thật nhiều yêu thương.",
+      "Noel đến rồi, chúc {name} tiền đầy túi, tình đầy tim, ăn no ngủ kỹ không lo deadline!",
+      "Merry Christmas {name}! Chúc {name} một mùa Giáng Sinh ấm áp và năm mới bứt phá rực rỡ.",
+      "Chúc {name} một mùa Noel thật lung linh, ngọt ngào như kẹo gậy giữa đêm đông!"
+    ];
+
+    const audio = document.getElementById("bgMusic");
+    const splash = document.getElementById("splash");
+    const openBtn = document.getElementById("openBtn");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const musicStatus = document.getElementById("musicStatus");
+    const form = document.getElementById("wishForm");
+    const nameInput = document.getElementById("nameInput");
+    const wishBox = document.getElementById("wishBox");
+    const wishTitle = document.getElementById("wishTitle");
+    const wishText = document.getElementById("wishText");
+    const changeBtn = document.getElementById("changeBtn");
+
+    let currentName = "";
+    let lastIndex = -1;
+
+    function updateMusicUI() {
+      toggleBtn.textContent = audio.paused ? "▶ Phát nhạc" : "⏸ Tạm dừng";
+      musicStatus.textContent = audio.paused ? "Đã tạm dừng" : "Đang phát: noel.mp3";
+    }
+
+    openBtn.addEventListener("click", () => {
+      splash.classList.add("hidden");
+      audio.play().then(updateMusicUI).catch(() => {
+        musicStatus.textContent = "Chưa tải được noel.mp3";
+      });
+    });
+
+    toggleBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play().then(updateMusicUI).catch(() => {});
+      } else {
+        audio.pause();
+        updateMusicUI();
+      }
+    });
+
+    audio.addEventListener("error", () => {
+      musicStatus.textContent = "Thiếu file noel.mp3 cùng thư mục";
+    });
+
+    function showWish(name) {
+      let idx;
+      do { idx = Math.floor(Math.random() * wishes.length); }
+      while (idx === lastIndex && wishes.length > 1);
+      lastIndex = idx;
+      wishTitle.textContent = `🎅 Gửi ${name}`;
+      wishText.textContent = wishes[idx].replaceAll("{name}", name);
+      wishBox.classList.add("show");
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = nameInput.value.trim();
+      if (!val) return;
+      currentName = val;
+      showWish(currentName);
+    });
+
+    changeBtn.addEventListener("click", () => {
+      if (currentName) showWish(currentName);
+    });
+
+    const canvas = document.getElementById("snow");
+    const ctx = canvas.getContext("2d");
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+    const flakes = Array.from({ length: 80 }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 3 + 1, speed: Math.random() * 1.2 + 0.5, drift: Math.random() * 0.6 - 0.3
+    }));
+    function drawSnow() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.beginPath();
+      for (const f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.speed; f.x += f.drift;
+        if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+      }
+      ctx.fill();
+      requestAnimationFrame(drawSnow);
+    }
+    window.addEventListener("resize", () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
+    drawSnow();
+  </script>
+</body>
+</html>
